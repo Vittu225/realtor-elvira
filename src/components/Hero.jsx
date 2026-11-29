@@ -26,7 +26,7 @@ function Hero() {
         <span className={styles.brand}>Эльвира</span>
         <nav className={styles.links} aria-label="Навигация">
           <a href="#services">Услуги</a>
-          <a href="#reviews">Отзывы</a>
+          <a href="#lead-form">Оставить заявку</a>
           <a href="#contacts">Контакты</a>
         </nav>
       </header>
