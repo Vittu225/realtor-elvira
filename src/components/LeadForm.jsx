@@ -22,14 +22,29 @@ export default function LeadForm() {
   const [consent, setConsent] = useState(false)
   const [status, setStatus] = useState('idle')
   const [formData, setFormData] = useState({ name: '', phone: '', comment: '' })
+  const [phoneDigits, setPhoneDigits] = useState('')
 
   const isLoading = status === 'loading'
 
   const isComplete =
     formData.name.trim() !== '' &&
-    formData.phone.trim() !== '' &&
+    phoneDigits.length === 11 &&
     task !== '' &&
     consent
+
+  const formatPhone = (digits) => {
+    if (!digits) return ''
+    const d = digits.slice(0, 11)
+    let result = '+7'
+    if (d.length > 0) {
+      const rest = d.startsWith('7') ? d.slice(1) : d
+      result += ' (' + rest.slice(0, 3)
+      if (rest.length > 3) result += ') ' + rest.slice(3, 6)
+      if (rest.length > 6) result += '-' + rest.slice(6, 8)
+      if (rest.length > 8) result += '-' + rest.slice(8, 10)
+    }
+    return result
+  }
 
   const handleChange = (name, value) => {
     setFormData((prev) => ({ ...prev, [name]: value }))
@@ -38,10 +53,29 @@ export default function LeadForm() {
     }
   }
 
+  const handlePhoneChange = (event) => {
+    const digits = event.target.value.replace(/\D/g, '')
+    let normalized = digits
+
+    if (normalized.startsWith('8')) {
+      normalized = '7' + normalized.slice(1)
+    } else if (normalized.startsWith('9') && normalized.length <= 10) {
+      normalized = '7' + normalized
+    }
+
+    const limited = normalized.slice(0, 11)
+    setPhoneDigits(limited)
+
+    setFormData((prev) => ({ ...prev, phone: formatPhone(limited) }))
+    if (status === 'error' || status === 'success') {
+      setStatus('idle')
+    }
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault()
 
-    if (!formData.name.trim() || !formData.phone.trim() || !task || !consent) {
+    if (!formData.name.trim() || phoneDigits.length !== 11 || !task || !consent) {
       return
     }
 
@@ -67,6 +101,7 @@ export default function LeadForm() {
       if (response.ok) {
         setStatus('success')
         setFormData({ name: '', phone: '', comment: '' })
+        setPhoneDigits('')
         setTask('')
         setConsent(false)
       } else {
@@ -140,7 +175,8 @@ export default function LeadForm() {
                 type="tel"
                 placeholder="+7 (___) ___-__-__"
                 value={formData.phone}
-                onChange={(event) => handleChange('phone', event.target.value)}
+                onChange={handlePhoneChange}
+                inputMode="numeric"
               />
             </div>
           </div>
